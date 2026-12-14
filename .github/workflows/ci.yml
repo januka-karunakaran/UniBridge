@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repo-hygiene:
+    name: Repository Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+
+      - name: Run repository hygiene checks
+        run: node scripts/ci/check-repo-hygiene.mjs
+
+  workspace-checks:
+    name: Workspace Baseline Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+
+      - name: Run workspace baseline checks
+        run: node scripts/ci/run-workspace-checks.mjs
+
+  ci-gate:
+    name: CI Gate
+    needs:
+      - repo-hygiene
+      - workspace-checks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all required jobs succeeded
+        env:
+          HYGIENE_RESULT: ${{ needs.repo-hygiene.result }}
+          WORKSPACE_RESULT: ${{ needs.workspace-checks.result }}
+        run: |
+          echo "repo-hygiene=${HYGIENE_RESULT}"
+          echo "workspace-checks=${WORKSPACE_RESULT}"
+          if [ "${HYGIENE_RESULT}" != "success" ] || [ "${WORKSPACE_RESULT}" != "success" ]; then
+            echo "Required CI jobs did not all succeed."
+            exit 1
+          fi
