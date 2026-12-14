@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "workflowFile": ".github/workflows/ci.yml",
+  "triggers": ["pull_request (main: opened, synchronize, reopened)", "push (main)"],
+  "aggregatorJob": "ci-gate",
+  "gates": [
+    {
+      "id": "repo-hygiene",
+      "jobName": "Repository Hygiene",
+      "status": "active",
+      "applicability": "always",
+      "runtime": "ubuntu-latest / Node.js 24",
+      "command": "node scripts/ci/check-repo-hygiene.mjs"
+    },
+    {
+      "id": "workspace-checks",
+      "jobName": "Workspace Baseline Checks",
+      "status": "active",
+      "applicability": "always",
+      "runtime": "ubuntu-latest / Node.js 24",
+      "command": "node scripts/ci/run-workspace-checks.mjs"
+    },
+    {
+      "id": "ci-gate",
+      "jobName": "CI Gate",
+      "status": "active",
+      "applicability": "always (aggregator)",
+      "runtime": "ubuntu-latest",
+      "command": "verifies all required jobs concluded with success"
+    },
+    {
+      "id": "backend-checks",
+      "jobName": "Backend API Checks",
+      "status": "planned",
+      "applicability": "activates when apps/api is scaffolded",
+      "runtime": "ubuntu-latest / Node.js 24 + PostgreSQL/pgvector + Redis",
+      "command": "lint, typecheck, build, Jest/Supertest, Prisma migration & integration tests"
+    },
+    {
+      "id": "web-checks",
+      "jobName": "Web Frontend Checks",
+      "status": "planned",
+      "applicability": "activates when apps/web is scaffolded",
+      "runtime": "ubuntu-latest / Node.js 24",
+      "command": "lint, typecheck, unit/component tests, Next.js build, Playwright E2E"
+    },
+    {
+      "id": "mobile-checks",
+      "jobName": "Mobile App Checks",
+      "status": "planned",
+      "applicability": "activates when apps/mobile is scaffolded",
+      "runtime": "ubuntu-latest / macOS (where configured)",
+      "command": "lint, typecheck, React Native tests, Expo config/export smoke"
+    },
+    {
+      "id": "security-delivery",
+      "jobName": "Security & Delivery Checks",
+      "status": "planned",
+      "applicability": "activates with workspace dependencies and containers",
+      "runtime": "ubuntu-latest",
+      "command": "dependency audit, secret scanning, container build checks"
+    }
+  ]
+}
