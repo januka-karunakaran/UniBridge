@@ -21,20 +21,20 @@
       "command": "node scripts/ci/run-workspace-checks.mjs"
     },
     {
+      "id": "backend-checks",
+      "jobName": "Backend API Checks",
+      "status": "active",
+      "applicability": "always (apps/api)",
+      "runtime": "ubuntu-latest / Node.js 24",
+      "command": "npm ci && npm run lint --workspace=@unibridge/api && npm run typecheck --workspace=@unibridge/api && npm run build --workspace=@unibridge/api && npm run test --workspace=@unibridge/api && npm run test:e2e --workspace=@unibridge/api"
+    },
+    {
       "id": "ci-gate",
       "jobName": "CI Gate",
       "status": "active",
       "applicability": "always (aggregator)",
       "runtime": "ubuntu-latest",
       "command": "verifies all required jobs concluded with success"
-    },
-    {
-      "id": "backend-checks",
-      "jobName": "Backend API Checks",
-      "status": "planned",
-      "applicability": "activates when apps/api is scaffolded",
-      "runtime": "ubuntu-latest / Node.js 24 + PostgreSQL/pgvector + Redis",
-      "command": "lint, typecheck, build, Jest/Supertest, Prisma migration & integration tests"
     },
     {
       "id": "web-checks",
@@ -56,7 +56,7 @@
       "id": "security-delivery",
       "jobName": "Security & Delivery Checks",
       "status": "planned",
-      "applicability": "activates with workspace dependencies and containers",
+      "applicability": "activates in FEAT-001-006",
       "runtime": "ubuntu-latest",
       "command": "dependency audit, secret scanning, container build checks"
     }
