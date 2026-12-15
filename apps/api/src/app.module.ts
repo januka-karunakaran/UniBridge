@@ -1,5 +1,6 @@
-import { Module } from "@nestjs/common";
+import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common";
 
+import { RequestIdMiddleware } from "./common/request-id.middleware";
 import { AppConfigModule } from "./config/app-config.module";
 import { PrismaModule } from "./database/prisma.module";
 import { HealthModule } from "./health/health.module";
@@ -7,4 +8,8 @@ import { HealthModule } from "./health/health.module";
 @Module({
   imports: [AppConfigModule, PrismaModule, HealthModule],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(RequestIdMiddleware).forRoutes("*");
+  }
+}
