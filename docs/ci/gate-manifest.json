@@ -17,8 +17,8 @@
       "jobName": "Workspace Baseline Checks",
       "status": "active",
       "applicability": "always",
-      "runtime": "ubuntu-latest / Node.js 24",
-      "command": "node scripts/ci/run-workspace-checks.mjs"
+      "runtime": "ubuntu-latest / Node.js 24 + Docker Compose",
+      "command": "node scripts/ci/run-workspace-checks.mjs && docker compose config validation"
     },
     {
       "id": "backend-checks",
