@@ -26,6 +26,7 @@ import type { ActorIdentity, ActorRequest } from "../src/authz/authz.types";
 import type { ApiErrorEnvelope } from "../src/common/api-error.types";
 import { RequestIdMiddleware } from "../src/common/request-id.middleware";
 import { AppConfigModule } from "../src/config/app-config.module";
+import { PrismaModule } from "../src/database/prisma.module";
 import { HealthModule } from "../src/health/health.module";
 
 @Injectable()
@@ -77,7 +78,7 @@ class AuthzProbeController {
 }
 
 @Module({
-  imports: [AppConfigModule, AuthzModule, HealthModule],
+  imports: [AppConfigModule, PrismaModule, AuthzModule, HealthModule],
   controllers: [AuthzProbeController],
 })
 class AuthzProbeModule implements NestModule {

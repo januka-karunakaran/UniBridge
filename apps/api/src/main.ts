@@ -1,15 +1,17 @@
 import "reflect-metadata";
-import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 
 import { configureApp } from "./app.bootstrap";
 import { AppModule } from "./app.module";
+import { StructuredLoggerService } from "./logging/redacted-logger";
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const logger = app.get(StructuredLoggerService);
+  app.useLogger(logger);
   const config = configureApp(app);
   await app.listen(config.port);
-  Logger.log(
+  logger.log(
     `${config.appName} listening on port ${config.port} (${config.nodeEnv})`,
     "Bootstrap",
   );

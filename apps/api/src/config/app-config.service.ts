@@ -37,4 +37,8 @@ export class AppConfigService {
   get databaseUrl(): string | undefined {
     return this.configService.get("DATABASE_URL", { infer: true });
   }
+
+  get redisUrl(): string | undefined {
+    return this.configService.get("REDIS_URL", { infer: true });
+  }
 }

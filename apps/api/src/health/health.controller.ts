@@ -1,7 +1,8 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, HttpStatus, Res } from "@nestjs/common";
+import type { Response } from "express";
 
 import { PublicRoute } from "../authz/authz.decorators";
-import { AppConfigService } from "../config/app-config.service";
+import { HealthService, type ReadinessResponse } from "./health.service";
 
 export interface LiveHealthResponse {
   status: "ok";
@@ -11,20 +12,26 @@ export interface LiveHealthResponse {
 }
 
 /**
- * Baseline liveness endpoint for process and CI verification.
+ * Public liveness and dependency readiness probes for runtime and CI checks.
  */
 @PublicRoute()
 @Controller("health")
 export class HealthController {
-  constructor(private readonly config: AppConfigService) {}
+  constructor(private readonly healthService: HealthService) {}
 
   @Get("live")
   getLiveness(): LiveHealthResponse {
-    return {
-      status: "ok",
-      service: this.config.appName,
-      environment: this.config.nodeEnv,
-      timestamp: new Date().toISOString(),
-    };
+    return this.healthService.getLiveness();
+  }
+
+  @Get("ready")
+  async getReadiness(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ReadinessResponse> {
+    const { ok, payload } = await this.healthService.getReadiness();
+    if (!ok) {
+      res.status(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+    return payload;
   }
 }
