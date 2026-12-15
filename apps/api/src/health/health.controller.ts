@@ -1,5 +1,6 @@
 import { Controller, Get } from "@nestjs/common";
 
+import { PublicRoute } from "../authz/authz.decorators";
 import { AppConfigService } from "../config/app-config.service";
 
 export interface LiveHealthResponse {
@@ -12,6 +13,7 @@ export interface LiveHealthResponse {
 /**
  * Baseline liveness endpoint for process and CI verification.
  */
+@PublicRoute()
 @Controller("health")
 export class HealthController {
   constructor(private readonly config: AppConfigService) {}
