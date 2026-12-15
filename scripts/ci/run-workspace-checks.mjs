@@ -13,7 +13,7 @@ const components = [
 for (const component of components) {
   const exists = fs.existsSync(path.join(repoRoot, component.manifest));
   console.log(
-    `Component ${component.name}: ${exists ? "present" : "not yet initialized (N/A at baseline)"}`,
+    `Component ${component.name}: ${exists ? "present (checked in dedicated CI job)" : "not yet initialized (N/A)"}`,
   );
 }
 
