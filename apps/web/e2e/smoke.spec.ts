@@ -48,6 +48,20 @@ test.describe("Web foundation smoke", () => {
       page.getByRole("navigation", { name: "Mobile navigation" }),
     ).toBeVisible();
 
+    await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", {
+      name: "Help & Integrity",
+    }).click();
+
+    await expect(
+      page.getByRole("heading", {
+        name: "Help, Privacy & Academic Integrity",
+      }),
+    ).toBeVisible();
+    const helpOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(helpOverflow).toBe(false);
+
     expect(errors).toEqual([]);
   });
 });
