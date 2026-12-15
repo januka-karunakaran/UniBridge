@@ -15,7 +15,7 @@ const DEFAULT_NAV_ITEMS: readonly ShellNavItem[] = [
   { href: "/", label: "Overview" },
   { href: "/#capabilities", label: "Capabilities" },
   { href: "/#languages", label: "Languages" },
-  { href: "/#integrity", label: "Academic Integrity" },
+  { href: "/help", label: "Help & Integrity" },
 ];
 
 export interface AppShellProps {
