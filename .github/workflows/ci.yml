@@ -50,6 +50,11 @@ jobs:
       - name: Run workspace baseline checks
         run: node scripts/ci/run-workspace-checks.mjs
 
+      - name: Validate Docker Compose manifests
+        run: |
+          docker compose -f infrastructure/docker-compose.yml --env-file infrastructure/.env.example config -q
+          docker compose -f infrastructure/docker-compose.test.yml --env-file infrastructure/.env.example config -q
+
   backend-checks:
     name: Backend API Checks
     runs-on: ubuntu-latest
