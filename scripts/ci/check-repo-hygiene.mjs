@@ -28,6 +28,7 @@ const FORBIDDEN_PATH_PATTERNS = [
 const SECRET_PATTERNS = [
   { name: "GitHub token", regex: new RegExp(`${"gh"}[pousr]_[A-Za-z0-9_]{20,}`) },
   { name: "AWS access key", regex: new RegExp(`${"AK"}${"IA"}[0-9A-Z]{16}`) },
+  { name: "Provider API key", regex: new RegExp(`\\b${"sk"}-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}\\b`) },
   {
     name: "Private key block",
     regex: new RegExp(`-----BEGIN (?:RSA |EC |OPENSSH |DSA )?${"PRIVATE KEY"}-----`),

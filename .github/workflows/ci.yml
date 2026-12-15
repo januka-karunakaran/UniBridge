@@ -120,6 +120,31 @@ jobs:
       - name: E2E smoke test Web
         run: npm run test:e2e --workspace=@unibridge/web
 
+  security-checks:
+    name: Security & Delivery Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install locked workspace dependencies
+        run: npm ci
+
+      - name: Run dependency vulnerability audit policy
+        run: node scripts/ci/check-dependency-audit.mjs
+
+      - name: Build production API container image
+        run: docker build -f apps/api/Dockerfile -t unibridge-api:ci .
+
+      - name: Build production Web container image
+        run: docker build -f apps/web/Dockerfile -t unibridge-web:ci .
+
   ci-gate:
     name: CI Gate
     needs:
@@ -127,6 +152,7 @@ jobs:
       - workspace-checks
       - backend-checks
       - web-checks
+      - security-checks
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -136,12 +162,14 @@ jobs:
           WORKSPACE_RESULT: ${{ needs.workspace-checks.result }}
           BACKEND_RESULT: ${{ needs.backend-checks.result }}
           WEB_RESULT: ${{ needs.web-checks.result }}
+          SECURITY_RESULT: ${{ needs.security-checks.result }}
         run: |
           echo "repo-hygiene=${HYGIENE_RESULT}"
           echo "workspace-checks=${WORKSPACE_RESULT}"
           echo "backend-checks=${BACKEND_RESULT}"
           echo "web-checks=${WEB_RESULT}"
-          if [ "${HYGIENE_RESULT}" != "success" ] || [ "${WORKSPACE_RESULT}" != "success" ] || [ "${BACKEND_RESULT}" != "success" ] || [ "${WEB_RESULT}" != "success" ]; then
+          echo "security-checks=${SECURITY_RESULT}"
+          if [ "${HYGIENE_RESULT}" != "success" ] || [ "${WORKSPACE_RESULT}" != "success" ] || [ "${BACKEND_RESULT}" != "success" ] || [ "${WEB_RESULT}" != "success" ] || [ "${SECURITY_RESULT}" != "success" ]; then
             echo "Required CI jobs did not all succeed."
             exit 1
           fi
