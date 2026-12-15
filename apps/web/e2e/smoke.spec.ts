@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Web foundation smoke", () => {
-  test("renders landing shell without console errors on desktop and mobile", async ({
+  test("renders landing shell, multilingual typography, and zero horizontal overflow", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -22,13 +22,23 @@ test.describe("Web foundation smoke", () => {
     ).toBeVisible();
 
     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-    await expect(
-      page
-        .getByRole("region", { name: "Multilingual Support" })
-        .getByText(/தமிழ்.*සිංහල/),
-    ).toBeVisible();
+    const langRegion = page.getByRole("region", {
+      name: "Multilingual Support",
+    });
+    await expect(langRegion.locator('[lang="ta"]')).toContainText("தமிழ்");
+    await expect(langRegion.locator('[lang="si"]')).toContainText("සිංහල");
+
+    const fontFamily = await page.evaluate(
+      () => getComputedStyle(document.body).fontFamily,
+    );
+    expect(fontFamily).toContain("Noto Sans");
 
     await page.setViewportSize({ width: 390, height: 844 });
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+
     const menuButton = page.getByRole("button", {
       name: "Open navigation menu",
     });
