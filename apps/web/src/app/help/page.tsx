@@ -52,9 +52,15 @@ export default function HelpPage() {
   return (
     <AppShell sidebar={sidebar}>
       <div className="space-y-8">
-        <header className="space-y-3 border-b border-slate-200 pb-6">
+        <section
+          aria-labelledby="help-page-title"
+          className="space-y-3 border-b border-slate-200 pb-6"
+        >
           <Badge tone="primary">Documentation & Safeguards</Badge>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1
+            id="help-page-title"
+            className="text-3xl font-bold tracking-tight text-slate-900"
+          >
             Help, Privacy & Academic Integrity
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-slate-700">
@@ -62,7 +68,7 @@ export default function HelpPage() {
             are protected, and why academic integrity guardrails are enforced by
             design.
           </p>
-        </header>
+        </section>
 
         <section
           id="getting-started"
