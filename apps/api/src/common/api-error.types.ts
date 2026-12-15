@@ -1,33 +1,13 @@
-export type ApiErrorCode =
-  | "VALIDATION_ERROR"
-  | "BAD_REQUEST"
-  | "UNAUTHORIZED"
-  | "FORBIDDEN"
-  | "NOT_FOUND"
-  | "CONFLICT"
-  | "TOO_MANY_REQUESTS"
-  | "SERVICE_UNAVAILABLE"
-  | "INTERNAL_ERROR";
+import type {
+  ApiErrorCode,
+  ApiErrorEnvelope,
+  ApiFieldError,
+} from "@unibridge/contracts";
 
-export interface ApiFieldError {
-  field: string;
-  constraints: string[];
-}
+export type { ApiErrorCode, ApiErrorEnvelope, ApiFieldError };
 
 export interface ApiHttpExceptionPayload {
   code?: ApiErrorCode;
   message?: string | string[];
   details?: ApiFieldError[];
-}
-
-export interface ApiErrorEnvelope {
-  error: {
-    code: ApiErrorCode;
-    message: string;
-    statusCode: number;
-    requestId: string;
-    timestamp: string;
-    path: string;
-    details?: ApiFieldError[];
-  };
 }

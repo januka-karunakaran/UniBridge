@@ -1,17 +1,24 @@
+import type {
+  ApiErrorEnvelope,
+  ApiFieldError,
+  LiveHealthResponse,
+  ReadinessResponse,
+} from "@unibridge/contracts";
+
 import { getPublicApiBaseUrl, normalizeApiBaseUrl } from "./env";
 
-export interface ApiErrorPayload {
+export type {
+  ApiErrorEnvelope,
+  ApiFieldError,
+  LiveHealthResponse,
+  ReadinessResponse,
+};
+
+interface LegacyErrorPayload {
   code?: string;
   message?: string;
   requestId?: string;
-  details?: unknown;
-}
-
-export interface LiveHealthResponse {
-  status: "ok";
-  service: string;
-  environment: string;
-  timestamp: string;
+  details?: ApiFieldError[];
 }
 
 /**
@@ -21,14 +28,14 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
   readonly requestId?: string;
-  readonly details?: unknown;
+  readonly details?: ApiFieldError[];
 
   constructor(options: {
     message: string;
     status: number;
     code?: string;
     requestId?: string;
-    details?: unknown;
+    details?: ApiFieldError[];
   }) {
     super(options.message);
     this.name = "ApiClientError";
@@ -53,6 +60,22 @@ function buildRequestId(): string {
     return crypto.randomUUID();
   }
   return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function extractErrorPayload(parsed: unknown): LegacyErrorPayload {
+  if (!parsed || typeof parsed !== "object") {
+    return {};
+  }
+  const maybeEnvelope = parsed as Partial<ApiErrorEnvelope>;
+  if (maybeEnvelope.error && typeof maybeEnvelope.error === "object") {
+    return {
+      code: maybeEnvelope.error.code,
+      message: maybeEnvelope.error.message,
+      requestId: maybeEnvelope.error.requestId,
+      details: maybeEnvelope.error.details,
+    };
+  }
+  return parsed as LegacyErrorPayload;
 }
 
 /**
@@ -117,7 +140,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
       }
 
       if (!response.ok) {
-        const errPayload = (parsed ?? {}) as ApiErrorPayload;
+        const errPayload = extractErrorPayload(parsed);
         throw new ApiClientError({
           message:
             errPayload.message ??
@@ -152,5 +175,6 @@ export function createApiClient(options: ApiClientOptions = {}) {
     baseUrl,
     request,
     getHealthLive: () => request<LiveHealthResponse>("/health/live"),
+    getHealthReady: () => request<ReadinessResponse>("/health/ready"),
   };
 }

@@ -1,0 +1,46 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import type { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+
+import { configureApp } from "../src/app.bootstrap";
+import { AppModule } from "../src/app.module";
+import { buildOpenApiDocument } from "../src/openapi/openapi.builder";
+
+describe("OpenAPI Contract Drift Check", () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    process.env.NODE_ENV = "test";
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    configureApp(app);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it("matches published packages/contracts/openapi/openapi.v1.json with zero drift", () => {
+    const generated = buildOpenApiDocument(app);
+    const snapshotPath = path.resolve(
+      __dirname,
+      "../../../packages/contracts/openapi/openapi.v1.json",
+    );
+    expect(fs.existsSync(snapshotPath)).toBe(true);
+
+    const published = JSON.parse(
+      fs.readFileSync(snapshotPath, "utf8"),
+    ) as ReturnType<typeof buildOpenApiDocument>;
+
+    expect(generated).toEqual(published);
+    expect(Object.keys(published.paths).sort()).toEqual([
+      "/api/v1/health/live",
+      "/api/v1/health/ready",
+    ]);
+  });
+});

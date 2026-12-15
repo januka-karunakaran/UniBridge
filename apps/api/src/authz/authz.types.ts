@@ -1,14 +1,14 @@
+import {
+  type ActorStatus,
+  type ResourceVisibility,
+  type Role,
+  ROLES,
+} from "@unibridge/contracts";
+
 import type { RequestWithContext } from "../common/request-id.middleware";
 
-export const ROLES = ["STUDENT", "MENTOR", "MODERATOR", "ADMIN"] as const;
-export type Role = (typeof ROLES)[number];
-
-export type ActorStatus = "PENDING_VERIFICATION" | "ACTIVE" | "SUSPENDED";
-
-export type ResourceVisibility =
-  | "PRIVATE"
-  | "MODULE_SHARED"
-  | "LINK_RESTRICTED";
+export { ROLES };
+export type { ActorStatus, ResourceVisibility, Role };
 
 export interface ActorIdentity {
   userId: string;
