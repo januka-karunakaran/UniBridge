@@ -1,0 +1,179 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_getLiveness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveHealthSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness probe for process health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_getReadiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessSchema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessSchema"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Readiness probe checking database and Redis status",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "UniBridge API",
+    "description": "Versioned /api/v1 contract for UniBridge web and mobile clients.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "LiveHealthSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "unibridge-api"
+          },
+          "environment": {
+            "type": "string",
+            "example": "development"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-15T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "environment",
+          "timestamp"
+        ]
+      },
+      "DependencyStatusSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "unconfigured"
+            ]
+          },
+          "pgvectorEnabled": {
+            "type": "boolean"
+          },
+          "latencyMs": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ReadinessDependenciesSchema": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/DependencyStatusSchema"
+          },
+          "redis": {
+            "$ref": "#/components/schemas/DependencyStatusSchema"
+          }
+        },
+        "required": [
+          "database",
+          "redis"
+        ]
+      },
+      "ReadinessSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "degraded"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "example": "unibridge-api"
+          },
+          "environment": {
+            "type": "string",
+            "example": "development"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-15T00:00:00.000Z"
+          },
+          "dependencies": {
+            "$ref": "#/components/schemas/ReadinessDependenciesSchema"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "environment",
+          "timestamp",
+          "dependencies"
+        ]
+      }
+    }
+  }
+}

@@ -87,6 +87,11 @@ jobs:
       - name: Install locked workspace dependencies
         run: npm ci
 
+      - name: Build shared contracts package
+        run: |
+          npm run typecheck --workspace=@unibridge/contracts
+          npm run build --workspace=@unibridge/contracts
+
       - name: Generate and validate Prisma client & schema
         run: |
           npm run prisma:generate --workspace=@unibridge/api
@@ -131,6 +136,9 @@ jobs:
       - name: Install locked workspace dependencies
         run: npm ci
 
+      - name: Build shared contracts package
+        run: npm run build --workspace=@unibridge/contracts
+
       - name: Lint Web
         run: npm run lint --workspace=@unibridge/web
 
@@ -165,8 +173,10 @@ jobs:
       - name: Install locked workspace dependencies
         run: npm ci
 
-      - name: Generate Prisma client for container build
-        run: npm run prisma:generate --workspace=@unibridge/api
+      - name: Build shared contracts and generate Prisma client for container build
+        run: |
+          npm run build --workspace=@unibridge/contracts
+          npm run prisma:generate --workspace=@unibridge/api
 
       - name: Run dependency vulnerability audit policy
         run: node scripts/ci/check-dependency-audit.mjs

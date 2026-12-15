@@ -3,10 +3,13 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY packages/contracts/package.json packages/contracts/package.json
 RUN npm ci
 
 FROM deps AS builder
 WORKDIR /app
+COPY packages/contracts packages/contracts
+RUN npm run build --workspace=@unibridge/contracts
 COPY apps/api apps/api
 RUN npm run prisma:generate --workspace=@unibridge/api
 RUN npm run build --workspace=@unibridge/api
@@ -23,12 +26,15 @@ LABEL org.opencontainers.image.title="unibridge-api" \
 COPY --from=deps /app/package.json /app/package-lock.json ./
 COPY --from=deps /app/apps/api/package.json apps/api/package.json
 COPY --from=deps /app/apps/web/package.json apps/web/package.json
-RUN npm ci --omit=dev --workspace=@unibridge/api --include-workspace-root
+COPY --from=deps /app/packages/contracts/package.json packages/contracts/package.json
+RUN npm ci --omit=dev --workspace=@unibridge/api --workspace=@unibridge/contracts --include-workspace-root
 
 COPY --from=builder /tmp/prisma-stage /tmp/prisma-stage
 RUN if [ -d /tmp/prisma-stage/app ]; then mkdir -p apps/api/node_modules && cp -r /tmp/prisma-stage/app apps/api/node_modules/.prisma; fi && \
     if [ -d /tmp/prisma-stage/root ]; then cp -r /tmp/prisma-stage/root node_modules/.prisma; fi && \
     rm -rf /tmp/prisma-stage
+COPY --from=builder /app/packages/contracts/dist packages/contracts/dist
+COPY --from=builder /app/packages/contracts/openapi packages/contracts/openapi
 COPY --from=builder /app/apps/api/prisma apps/api/prisma
 COPY --from=builder /app/apps/api/dist apps/api/dist
 

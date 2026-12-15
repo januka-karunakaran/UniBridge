@@ -1,3 +1,4 @@
+import openApiV1 from "@unibridge/contracts/openapi/v1";
 import { describe, expect, it, vi } from "vitest";
 
 import { ApiClientError, createApiClient } from "@/lib/api-client";
@@ -24,21 +25,46 @@ describe("normalizeApiBaseUrl", () => {
 });
 
 describe("createApiClient", () => {
-  it("sends credentials=include, X-Request-Id, and parses health response", async () => {
-    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          status: "ok",
-          service: "unibridge-api",
-          environment: "test",
-          timestamp: "2026-12-14T00:00:00.000Z",
-        }),
-        {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        },
-      ),
-    );
+  it("aligns health routes with published OpenAPI v1 contract", () => {
+    expect(openApiV1.paths).toHaveProperty("/api/v1/health/live");
+    expect(openApiV1.paths).toHaveProperty("/api/v1/health/ready");
+  });
+
+  it("sends credentials=include, X-Request-Id, and parses live and ready health responses", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: "ok",
+            service: "unibridge-api",
+            environment: "test",
+            timestamp: "2026-12-14T00:00:00.000Z",
+          }),
+          {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: "ready",
+            service: "unibridge-api",
+            environment: "test",
+            timestamp: "2026-12-15T00:00:00.000Z",
+            dependencies: {
+              database: { status: "up", pgvectorEnabled: true, latencyMs: 2 },
+              redis: { status: "unconfigured" },
+            },
+          }),
+          {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          },
+        ),
+      );
 
     const client = createApiClient({
       baseUrl: "http://localhost:4000/api/v1",
@@ -49,7 +75,10 @@ describe("createApiClient", () => {
     expect(health.status).toBe("ok");
     expect(health.service).toBe("unibridge-api");
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const ready = await client.getHealthReady();
+    expect(ready.status).toBe("ready");
+    expect(ready.dependencies.database.pgvectorEnabled).toBe(true);
+
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("http://localhost:4000/api/v1/health/live");
     expect(init?.credentials).toBe("include");
@@ -83,16 +112,22 @@ describe("createApiClient", () => {
     expect(headers.get("Content-Type")).toBe("application/json");
   });
 
-  it("throws structured ApiClientError on HTTP error responses", async () => {
+  it("parses nested ApiErrorEnvelope returned by AllExceptionsFilter", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(
         JSON.stringify({
-          code: "FORBIDDEN",
-          message: "Access denied",
-          requestId: "req-xyz",
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "Request validation failed",
+            statusCode: 400,
+            requestId: "req-xyz",
+            timestamp: "2026-12-15T00:00:00.000Z",
+            path: "/api/v1/example",
+            details: [{ field: "title", constraints: ["title too short"] }],
+          },
         }),
         {
-          status: 403,
+          status: 400,
           headers: { "content-type": "application/json" },
         },
       ),
@@ -105,10 +140,11 @@ describe("createApiClient", () => {
 
     await expect(client.getHealthLive()).rejects.toMatchObject({
       name: "ApiClientError",
-      status: 403,
-      code: "FORBIDDEN",
-      message: "Access denied",
+      status: 400,
+      code: "VALIDATION_ERROR",
+      message: "Request validation failed",
       requestId: "req-xyz",
+      details: [{ field: "title", constraints: ["title too short"] }],
     } satisfies Partial<ApiClientError>);
   });
 });

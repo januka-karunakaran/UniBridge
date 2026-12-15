@@ -6,14 +6,11 @@ import {
 } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client";
 
+import type { DatabaseHealthStatus } from "@unibridge/contracts";
+
 import { AppConfigService } from "../config/app-config.service";
 
-export interface DatabaseHealthStatus {
-  status: "up" | "down" | "unconfigured";
-  pgvectorEnabled: boolean;
-  latencyMs?: number;
-  error?: string;
-}
+export type { DatabaseHealthStatus };
 
 /**
  * Redacts connection string credentials from database error strings.

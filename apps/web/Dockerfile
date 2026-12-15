@@ -3,10 +3,13 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY packages/contracts/package.json packages/contracts/package.json
 RUN npm ci
 
 FROM deps AS builder
 WORKDIR /app
+COPY packages/contracts packages/contracts
+RUN npm run build --workspace=@unibridge/contracts
 COPY apps/web apps/web
 RUN npm run build --workspace=@unibridge/web
 
@@ -20,8 +23,11 @@ LABEL org.opencontainers.image.title="unibridge-web" \
 COPY --from=deps /app/package.json /app/package-lock.json ./
 COPY --from=deps /app/apps/api/package.json apps/api/package.json
 COPY --from=deps /app/apps/web/package.json apps/web/package.json
-RUN npm ci --omit=dev --workspace=@unibridge/web --include-workspace-root
+COPY --from=deps /app/packages/contracts/package.json packages/contracts/package.json
+RUN npm ci --omit=dev --workspace=@unibridge/web --workspace=@unibridge/contracts --include-workspace-root
 
+COPY --from=builder /app/packages/contracts/dist packages/contracts/dist
+COPY --from=builder /app/packages/contracts/openapi packages/contracts/openapi
 COPY --from=builder /app/apps/web/.next apps/web/.next
 COPY --from=builder /app/apps/web/next.config.ts apps/web/next.config.ts
 

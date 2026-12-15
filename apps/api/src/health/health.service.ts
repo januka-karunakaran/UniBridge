@@ -2,30 +2,17 @@ import net from "node:net";
 import tls from "node:tls";
 
 import { Injectable } from "@nestjs/common";
+import type {
+  LiveHealthResponse,
+  ReadinessResponse,
+  RedisHealthStatus,
+} from "@unibridge/contracts";
 
 import { AppConfigService } from "../config/app-config.service";
-import {
-  type DatabaseHealthStatus,
-  PrismaService,
-} from "../database/prisma.service";
+import { PrismaService } from "../database/prisma.service";
 import { redactLogString } from "../logging/redacted-logger";
 
-export interface RedisHealthStatus {
-  status: "up" | "down" | "unconfigured";
-  latencyMs?: number;
-  error?: string;
-}
-
-export interface ReadinessResponse {
-  status: "ready" | "degraded";
-  service: string;
-  environment: string;
-  timestamp: string;
-  dependencies: {
-    database: DatabaseHealthStatus;
-    redis: RedisHealthStatus;
-  };
-}
+export type { LiveHealthResponse, ReadinessResponse, RedisHealthStatus };
 
 /**
  * Performs a bounded Redis PING check without exposing connection credentials.
@@ -125,9 +112,9 @@ export class HealthService {
     private readonly prisma: PrismaService,
   ) {}
 
-  getLiveness() {
+  getLiveness(): LiveHealthResponse {
     return {
-      status: "ok" as const,
+      status: "ok",
       service: this.config.appName,
       environment: this.config.nodeEnv,
       timestamp: new Date().toISOString(),
