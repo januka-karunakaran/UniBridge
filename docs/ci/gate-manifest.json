@@ -29,20 +29,20 @@
       "command": "npm ci && npm run lint --workspace=@unibridge/api && npm run typecheck --workspace=@unibridge/api && npm run build --workspace=@unibridge/api && npm run test --workspace=@unibridge/api && npm run test:e2e --workspace=@unibridge/api"
     },
     {
+      "id": "web-checks",
+      "jobName": "Web Frontend Checks",
+      "status": "active",
+      "applicability": "always (apps/web)",
+      "runtime": "ubuntu-latest / Node.js 24 + Playwright Chromium",
+      "command": "npm ci && npm run lint --workspace=@unibridge/web && npm run typecheck --workspace=@unibridge/web && npm run test --workspace=@unibridge/web && npm run build --workspace=@unibridge/web && npm run test:e2e --workspace=@unibridge/web"
+    },
+    {
       "id": "ci-gate",
       "jobName": "CI Gate",
       "status": "active",
       "applicability": "always (aggregator)",
       "runtime": "ubuntu-latest",
       "command": "verifies all required jobs concluded with success"
-    },
-    {
-      "id": "web-checks",
-      "jobName": "Web Frontend Checks",
-      "status": "planned",
-      "applicability": "activates when apps/web is scaffolded",
-      "runtime": "ubuntu-latest / Node.js 24",
-      "command": "lint, typecheck, unit/component tests, Next.js build, Playwright E2E"
     },
     {
       "id": "mobile-checks",
