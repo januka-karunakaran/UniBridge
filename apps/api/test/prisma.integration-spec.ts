@@ -1,7 +1,11 @@
+import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import request from "supertest";
 
+import { configureApp } from "../src/app.bootstrap";
 import { AppModule } from "../src/app.module";
 import { PrismaService } from "../src/database/prisma.service";
+import type { ReadinessResponse } from "../src/health/health.service";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl && process.env.CI === "true") {
@@ -10,6 +14,7 @@ if (!databaseUrl && process.env.CI === "true") {
 const describeWithDb = databaseUrl ? describe : describe.skip;
 
 describeWithDb("PrismaService & Migrations (PostgreSQL + pgvector integration)", () => {
+  let app: INestApplication;
   let prisma: PrismaService;
 
   beforeAll(async () => {
@@ -18,12 +23,14 @@ describeWithDb("PrismaService & Migrations (PostgreSQL + pgvector integration)",
       imports: [AppModule],
     }).compile();
 
-    await moduleRef.init();
-    prisma = moduleRef.get(PrismaService);
+    app = moduleRef.createNestApplication();
+    configureApp(app);
+    await app.init();
+    prisma = app.get(PrismaService);
   });
 
   afterAll(async () => {
-    await prisma.onModuleDestroy();
+    await app.close();
   });
 
   it("verifies migrations were deployed without failed entries and pgvector is active", async () => {
@@ -44,6 +51,18 @@ describeWithDb("PrismaService & Migrations (PostgreSQL + pgvector integration)",
       expect(row.finished_at).not.toBeNull();
       expect(row.rolled_back_at).toBeNull();
     }
+  });
+
+  it("GET /api/v1/health/ready reports 200 ready against live PostgreSQL + pgvector", async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const response = await request(server)
+      .get("/api/v1/health/ready")
+      .expect(200);
+    const body = response.body as ReadinessResponse;
+
+    expect(body.status).toBe("ready");
+    expect(body.dependencies.database.status).toBe("up");
+    expect(body.dependencies.database.pgvectorEnabled).toBe(true);
   });
 
   it("reads and writes SystemMetadata cleanly via PrismaClient", async () => {

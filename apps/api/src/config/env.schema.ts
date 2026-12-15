@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const ALLOWED_CORS_PROTOCOLS = new Set(["http:", "https:"]);
 const ALLOWED_DB_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
+const ALLOWED_REDIS_PROTOCOLS = new Set(["redis:", "rediss:"]);
 
 /**
  * Parses and validates comma-separated CORS origins.
@@ -48,6 +49,23 @@ export function validateDatabaseUrl(raw: string): string {
   return trimmed;
 }
 
+/**
+ * Validates a Redis connection URI without echoing credentials in errors.
+ */
+export function validateRedisUrl(raw: string): string {
+  const trimmed = raw.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("REDIS_URL must be a valid Redis connection URL");
+  }
+  if (!ALLOWED_REDIS_PROTOCOLS.has(parsed.protocol) || !parsed.hostname) {
+    throw new Error("REDIS_URL must use redis:// or rediss:// with a hostname");
+  }
+  return trimmed;
+}
+
 const RawEnvSchema = z
   .object({
     NODE_ENV: z
@@ -58,6 +76,7 @@ const RawEnvSchema = z
     LOG_LEVEL: z.enum(["error", "warn", "info", "debug"]).default("info"),
     CORS_ORIGINS: z.string().trim().default("http://localhost:3000"),
     DATABASE_URL: z.string().optional(),
+    REDIS_URL: z.string().optional(),
     JWT_ACCESS_SECRET: z.string().optional(),
     JWT_REFRESH_SECRET: z.string().optional(),
   })
@@ -78,6 +97,18 @@ const RawEnvSchema = z
           code: "custom",
           path: ["DATABASE_URL"],
           message: err instanceof Error ? err.message : "Invalid DATABASE_URL",
+        });
+      }
+    }
+
+    if (env.REDIS_URL !== undefined && env.REDIS_URL.trim() !== "") {
+      try {
+        validateRedisUrl(env.REDIS_URL);
+      } catch (err) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["REDIS_URL"],
+          message: err instanceof Error ? err.message : "Invalid REDIS_URL",
         });
       }
     }
@@ -110,6 +141,7 @@ export interface AppEnv {
   CORS_ORIGINS: string;
   corsOrigins: string[];
   DATABASE_URL?: string;
+  REDIS_URL?: string;
   JWT_ACCESS_SECRET?: string;
   JWT_REFRESH_SECRET?: string;
 }
@@ -131,10 +163,15 @@ export function validateEnv(rawEnv: Record<string, unknown>): AppEnv {
     parsed.data.DATABASE_URL && parsed.data.DATABASE_URL.trim() !== ""
       ? parsed.data.DATABASE_URL.trim()
       : undefined;
+  const redisUrl =
+    parsed.data.REDIS_URL && parsed.data.REDIS_URL.trim() !== ""
+      ? parsed.data.REDIS_URL.trim()
+      : undefined;
 
   return {
     ...parsed.data,
     DATABASE_URL: databaseUrl,
+    REDIS_URL: redisUrl,
     corsOrigins,
   };
 }

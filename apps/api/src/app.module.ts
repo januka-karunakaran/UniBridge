@@ -5,9 +5,16 @@ import { RequestIdMiddleware } from "./common/request-id.middleware";
 import { AppConfigModule } from "./config/app-config.module";
 import { PrismaModule } from "./database/prisma.module";
 import { HealthModule } from "./health/health.module";
+import { LoggingModule } from "./logging/logging.module";
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, AuthzModule, HealthModule],
+  imports: [
+    AppConfigModule,
+    LoggingModule,
+    PrismaModule,
+    AuthzModule,
+    HealthModule,
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
