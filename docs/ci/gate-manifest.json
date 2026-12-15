@@ -24,9 +24,9 @@
       "id": "backend-checks",
       "jobName": "Backend API Checks",
       "status": "active",
-      "applicability": "always (apps/api)",
-      "runtime": "ubuntu-latest / Node.js 24",
-      "command": "npm ci && npm run lint --workspace=@unibridge/api && npm run typecheck --workspace=@unibridge/api && npm run build --workspace=@unibridge/api && npm run test --workspace=@unibridge/api && npm run test:e2e --workspace=@unibridge/api"
+      "applicability": "always (apps/api + pgvector/pg16 service)",
+      "runtime": "ubuntu-latest / Node.js 24 + pgvector/pgvector:pg16",
+      "command": "npm ci && prisma generate/validate/migrate deploy/diff && lint && typecheck && build && test && test:e2e && test:integration"
     },
     {
       "id": "web-checks",

@@ -33,4 +33,8 @@ export class AppConfigService {
   get corsOrigins(): string[] {
     return this.configService.get("corsOrigins", { infer: true });
   }
+
+  get databaseUrl(): string | undefined {
+    return this.configService.get("DATABASE_URL", { infer: true });
+  }
 }

@@ -58,6 +58,22 @@ jobs:
   backend-checks:
     name: Backend API Checks
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: unibridge
+          POSTGRES_PASSWORD: unibridge_test_password
+          POSTGRES_DB: unibridge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U unibridge -d unibridge_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgresql://unibridge:unibridge_test_password@127.0.0.1:5432/unibridge_test
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -70,6 +86,16 @@ jobs:
 
       - name: Install locked workspace dependencies
         run: npm ci
+
+      - name: Generate and validate Prisma client & schema
+        run: |
+          npm run prisma:generate --workspace=@unibridge/api
+          npm run prisma:validate --workspace=@unibridge/api
+
+      - name: Deploy Prisma migrations and verify zero schema drift
+        run: |
+          npm run prisma:migrate:deploy --workspace=@unibridge/api
+          npx --workspace=@unibridge/api prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
 
       - name: Lint API
         run: npm run lint --workspace=@unibridge/api
@@ -85,6 +111,9 @@ jobs:
 
       - name: E2E test API
         run: npm run test:e2e --workspace=@unibridge/api
+
+      - name: Integration test API (PostgreSQL + pgvector)
+        run: npm run test:integration --workspace=@unibridge/api
 
   web-checks:
     name: Web Frontend Checks
@@ -135,6 +164,9 @@ jobs:
 
       - name: Install locked workspace dependencies
         run: npm ci
+
+      - name: Generate Prisma client for container build
+        run: npm run prisma:generate --workspace=@unibridge/api
 
       - name: Run dependency vulnerability audit policy
         run: node scripts/ci/check-dependency-audit.mjs
