@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const ALLOWED_CORS_PROTOCOLS = new Set(["http:", "https:"]);
+const ALLOWED_DB_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
 
 /**
  * Parses and validates comma-separated CORS origins.
@@ -30,6 +31,23 @@ export function parseCorsOrigins(raw: string): string[] {
   return origins;
 }
 
+/**
+ * Validates a PostgreSQL connection URI without echoing credentials in errors.
+ */
+export function validateDatabaseUrl(raw: string): string {
+  const trimmed = raw.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("DATABASE_URL must be a valid PostgreSQL connection URL");
+  }
+  if (!ALLOWED_DB_PROTOCOLS.has(parsed.protocol) || !parsed.hostname) {
+    throw new Error("DATABASE_URL must use postgres:// or postgresql:// with a hostname");
+  }
+  return trimmed;
+}
+
 const RawEnvSchema = z
   .object({
     NODE_ENV: z
@@ -39,11 +57,30 @@ const RawEnvSchema = z
     APP_NAME: z.string().trim().min(1).default("unibridge-api"),
     LOG_LEVEL: z.enum(["error", "warn", "info", "debug"]).default("info"),
     CORS_ORIGINS: z.string().trim().default("http://localhost:3000"),
+    DATABASE_URL: z.string().optional(),
     JWT_ACCESS_SECRET: z.string().optional(),
     JWT_REFRESH_SECRET: z.string().optional(),
   })
   .superRefine((env, ctx) => {
     const minSecretLen = env.NODE_ENV === "production" ? 32 : 16;
+
+    if (env.NODE_ENV === "production" && (!env.DATABASE_URL || env.DATABASE_URL.trim() === "")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["DATABASE_URL"],
+        message: "DATABASE_URL is required when NODE_ENV=production",
+      });
+    } else if (env.DATABASE_URL !== undefined && env.DATABASE_URL.trim() !== "") {
+      try {
+        validateDatabaseUrl(env.DATABASE_URL);
+      } catch (err) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["DATABASE_URL"],
+          message: err instanceof Error ? err.message : "Invalid DATABASE_URL",
+        });
+      }
+    }
 
     for (const key of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"] as const) {
       const value = env[key];
@@ -72,6 +109,7 @@ export interface AppEnv {
   LOG_LEVEL: "error" | "warn" | "info" | "debug";
   CORS_ORIGINS: string;
   corsOrigins: string[];
+  DATABASE_URL?: string;
   JWT_ACCESS_SECRET?: string;
   JWT_REFRESH_SECRET?: string;
 }
@@ -89,8 +127,14 @@ export function validateEnv(rawEnv: Record<string, unknown>): AppEnv {
   }
 
   const corsOrigins = parseCorsOrigins(parsed.data.CORS_ORIGINS);
+  const databaseUrl =
+    parsed.data.DATABASE_URL && parsed.data.DATABASE_URL.trim() !== ""
+      ? parsed.data.DATABASE_URL.trim()
+      : undefined;
+
   return {
     ...parsed.data,
+    DATABASE_URL: databaseUrl,
     corsOrigins,
   };
 }

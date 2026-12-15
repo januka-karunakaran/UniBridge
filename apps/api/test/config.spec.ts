@@ -55,4 +55,35 @@ describe("Environment configuration validation", () => {
     expect(errorMessage).toContain("JWT_ACCESS_SECRET must be at least 32 characters");
     expect(errorMessage).not.toContain(shortSecret);
   });
+
+  it("validates DATABASE_URL format and requires it in production without echoing credentials", () => {
+    const valid = validateEnv({
+      NODE_ENV: "development",
+      DATABASE_URL: "postgresql://unibridge:devpass@127.0.0.1:5432/unibridge_dev",
+    });
+    expect(valid.DATABASE_URL).toBe(
+      "postgresql://unibridge:devpass@127.0.0.1:5432/unibridge_dev",
+    );
+
+    const badUrl = "mysql://user:supersecretpass@localhost:3306/db";
+    let errorMessage = "";
+    try {
+      validateEnv({
+        NODE_ENV: "development",
+        DATABASE_URL: badUrl,
+      });
+    } catch (err) {
+      errorMessage = err instanceof Error ? err.message : String(err);
+    }
+    expect(errorMessage).toContain("DATABASE_URL");
+    expect(errorMessage).not.toContain("supersecretpass");
+
+    expect(() =>
+      validateEnv({
+        NODE_ENV: "production",
+        JWT_ACCESS_SECRET: "a".repeat(32),
+        JWT_REFRESH_SECRET: "b".repeat(32),
+      }),
+    ).toThrow(/DATABASE_URL is required when NODE_ENV=production/);
+  });
 });

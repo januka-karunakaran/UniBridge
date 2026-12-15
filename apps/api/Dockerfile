@@ -8,7 +8,11 @@ RUN npm ci
 FROM deps AS builder
 WORKDIR /app
 COPY apps/api apps/api
+RUN npm run prisma:generate --workspace=@unibridge/api
 RUN npm run build --workspace=@unibridge/api
+RUN mkdir -p /tmp/prisma-stage && \
+    if [ -d /app/apps/api/node_modules/.prisma ]; then cp -r /app/apps/api/node_modules/.prisma /tmp/prisma-stage/app; fi && \
+    if [ -d /app/node_modules/.prisma ]; then cp -r /app/node_modules/.prisma /tmp/prisma-stage/root; fi
 
 FROM node:24-alpine AS runner
 WORKDIR /app
@@ -21,6 +25,11 @@ COPY --from=deps /app/apps/api/package.json apps/api/package.json
 COPY --from=deps /app/apps/web/package.json apps/web/package.json
 RUN npm ci --omit=dev --workspace=@unibridge/api --include-workspace-root
 
+COPY --from=builder /tmp/prisma-stage /tmp/prisma-stage
+RUN if [ -d /tmp/prisma-stage/app ]; then mkdir -p apps/api/node_modules && cp -r /tmp/prisma-stage/app apps/api/node_modules/.prisma; fi && \
+    if [ -d /tmp/prisma-stage/root ]; then cp -r /tmp/prisma-stage/root node_modules/.prisma; fi && \
+    rm -rf /tmp/prisma-stage
+COPY --from=builder /app/apps/api/prisma apps/api/prisma
 COPY --from=builder /app/apps/api/dist apps/api/dist
 
 RUN chown -R node:node /app
