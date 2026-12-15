@@ -55,10 +55,10 @@
     {
       "id": "security-delivery",
       "jobName": "Security & Delivery Checks",
-      "status": "planned",
-      "applicability": "activates in FEAT-001-006",
-      "runtime": "ubuntu-latest",
-      "command": "dependency audit, secret scanning, container build checks"
+      "status": "active",
+      "applicability": "always",
+      "runtime": "ubuntu-latest / Node.js 24 + Docker",
+      "command": "node scripts/ci/check-dependency-audit.mjs && docker build apps/api & apps/web"
     }
   ]
 }

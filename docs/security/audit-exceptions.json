@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "failOnProductionSeverity": ["moderate", "high", "critical"],
+    "failOnFullGraphSeverity": ["high", "critical"]
+  },
+  "exceptions": []
+}
