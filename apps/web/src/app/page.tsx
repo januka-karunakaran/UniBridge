@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/app-shell";
+import { SUPPORTED_LOCALES } from "@/lib/locales";
 
 const PLANNED_MODULES = [
   {
@@ -84,6 +85,30 @@ export default function HomePage() {
           Designed for university learners working across Simple English, தமிழ்
           (Tamil), and සිංහල (Sinhala) while keeping core technical terms intact.
         </p>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {SUPPORTED_LOCALES.map((locale) => (
+            <article
+              key={locale.code}
+              lang={locale.code}
+              className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-indigo-800">
+                  {locale.nativeLabel}
+                </span>
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                  {locale.code.toUpperCase()}
+                </span>
+              </div>
+              <p className="mt-2 text-sm font-medium text-slate-900">
+                {locale.sampleHeading}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                {locale.sampleTermNote}
+              </p>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section
