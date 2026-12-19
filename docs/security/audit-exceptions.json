@@ -4,5 +4,126 @@
     "failOnProductionSeverity": ["moderate", "high", "critical"],
     "failOnFullGraphSeverity": ["high", "critical"]
   },
-  "exceptions": []
+  "exceptions": [
+    {
+      "package": "expo",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo SDK 58 CLI tooling pulls @expo/fingerprint -> glob@7/minimatch (moderate only, 0 high/critical); not executed in API/Web server runtime."
+    },
+    {
+      "package": "@expo/fingerprint",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Build-time Expo fingerprint dependency using glob@7/minimatch (moderate only)."
+    },
+    {
+      "package": "glob",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Transitive glob@7.2.3 via @expo/fingerprint (moderate only)."
+    },
+    {
+      "package": "minimatch",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Transitive minimatch via @expo/fingerprint/glob (moderate only)."
+    },
+    {
+      "package": "jest",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev in monorepo lockfile (moderate only)."
+    },
+    {
+      "package": "@jest/core",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "@jest/expect",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "@jest/globals",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "@jest/reporters",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "@jest/transform",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "babel-jest",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "babel-plugin-istanbul",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "jest-circus",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "jest-cli",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "jest-config",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "jest-resolve-dependencies",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "jest-runner",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "jest-runtime",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "jest-snapshot",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "test-exclude",
+      "scope": "prod",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    }
+  ]
 }

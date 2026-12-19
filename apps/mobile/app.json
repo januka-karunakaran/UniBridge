@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "UniBridge",
+    "slug": "unibridge",
+    "version": "0.1.0",
+    "scheme": "unibridge",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "lk.unibridge.app"
+    },
+    "android": {
+      "package": "lk.unibridge.app"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

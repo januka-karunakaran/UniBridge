@@ -157,6 +157,37 @@ jobs:
       - name: E2E smoke test Web
         run: npm run test:e2e --workspace=@unibridge/web
 
+  mobile-checks:
+    name: Mobile App Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install locked workspace dependencies
+        run: npm ci
+
+      - name: Build shared contracts package
+        run: npm run build --workspace=@unibridge/contracts
+
+      - name: Lint Mobile
+        run: npm run lint --workspace=@unibridge/mobile
+
+      - name: Typecheck Mobile
+        run: npm run typecheck --workspace=@unibridge/mobile
+
+      - name: Test Mobile
+        run: npm run test --workspace=@unibridge/mobile
+
+      - name: Validate Expo config
+        run: npm run config:check --workspace=@unibridge/mobile
+
   security-checks:
     name: Security & Delivery Checks
     runs-on: ubuntu-latest
@@ -194,6 +225,7 @@ jobs:
       - workspace-checks
       - backend-checks
       - web-checks
+      - mobile-checks
       - security-checks
     if: always()
     runs-on: ubuntu-latest
@@ -204,14 +236,16 @@ jobs:
           WORKSPACE_RESULT: ${{ needs.workspace-checks.result }}
           BACKEND_RESULT: ${{ needs.backend-checks.result }}
           WEB_RESULT: ${{ needs.web-checks.result }}
+          MOBILE_RESULT: ${{ needs.mobile-checks.result }}
           SECURITY_RESULT: ${{ needs.security-checks.result }}
         run: |
           echo "repo-hygiene=${HYGIENE_RESULT}"
           echo "workspace-checks=${WORKSPACE_RESULT}"
           echo "backend-checks=${BACKEND_RESULT}"
           echo "web-checks=${WEB_RESULT}"
+          echo "mobile-checks=${MOBILE_RESULT}"
           echo "security-checks=${SECURITY_RESULT}"
-          if [ "${HYGIENE_RESULT}" != "success" ] || [ "${WORKSPACE_RESULT}" != "success" ] || [ "${BACKEND_RESULT}" != "success" ] || [ "${WEB_RESULT}" != "success" ] || [ "${SECURITY_RESULT}" != "success" ]; then
+          if [ "${HYGIENE_RESULT}" != "success" ] || [ "${WORKSPACE_RESULT}" != "success" ] || [ "${BACKEND_RESULT}" != "success" ] || [ "${WEB_RESULT}" != "success" ] || [ "${MOBILE_RESULT}" != "success" ] || [ "${SECURITY_RESULT}" != "success" ]; then
             echo "Required CI jobs did not all succeed."
             exit 1
           fi
