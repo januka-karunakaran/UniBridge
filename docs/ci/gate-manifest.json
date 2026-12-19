@@ -47,10 +47,10 @@
     {
       "id": "mobile-checks",
       "jobName": "Mobile App Checks",
-      "status": "planned",
-      "applicability": "activates when apps/mobile is scaffolded",
-      "runtime": "ubuntu-latest / macOS (where configured)",
-      "command": "lint, typecheck, React Native tests, Expo config/export smoke"
+      "status": "active",
+      "applicability": "always (apps/mobile)",
+      "runtime": "ubuntu-latest / Node.js 24",
+      "command": "npm ci && npm run lint --workspace=@unibridge/mobile && npm run typecheck --workspace=@unibridge/mobile && npm run test --workspace=@unibridge/mobile && npm run config:check --workspace=@unibridge/mobile"
     },
     {
       "id": "security-delivery",
