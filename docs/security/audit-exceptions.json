@@ -7,9 +7,9 @@
   "exceptions": [
     {
       "package": "expo",
-      "scope": "prod",
+      "scope": "all",
       "expiresAt": "2027-03-01T00:00:00Z",
-      "reason": "Expo SDK 58 CLI tooling pulls @expo/fingerprint -> glob@7/minimatch (moderate only, 0 high/critical); not executed in API/Web server runtime."
+      "reason": "Expo SDK 58 CLI/prebuild tooling pulls plist/simple-plist/xcode; not executed in API/Web server runtime."
     },
     {
       "package": "@expo/fingerprint",
@@ -124,6 +124,90 @@
       "scope": "prod",
       "expiresAt": "2027-03-01T00:00:00Z",
       "reason": "Hoisted workspace devDependency flagged by npm audit --omit=dev (moderate only)."
+    },
+    {
+      "package": "@expo/cli",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo CLI build tooling transitive plist/xcode dependency."
+    },
+    {
+      "package": "@expo/config",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo config build tooling transitive plist dependency."
+    },
+    {
+      "package": "@expo/config-plugins",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo prebuild config-plugins transitive plist/xcode dependency."
+    },
+    {
+      "package": "@expo/inline-modules",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo CLI build tooling transitive plist/xcode dependency."
+    },
+    {
+      "package": "@expo/local-build-cache-provider",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo CLI build tooling transitive plist/xcode dependency."
+    },
+    {
+      "package": "@expo/metro-config",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo Metro config build tooling transitive plist dependency."
+    },
+    {
+      "package": "@expo/prebuild-config",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo prebuild config build tooling transitive plist dependency."
+    },
+    {
+      "package": "plist",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo prebuild iOS plist parser (build-time only)."
+    },
+    {
+      "package": "simple-plist",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo prebuild iOS plist parser (build-time only)."
+    },
+    {
+      "package": "xcode",
+      "scope": "all",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Expo prebuild iOS xcode project parser (build-time only)."
+    },
+    {
+      "package": "parse5",
+      "scope": "full",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Dev/test-only jsdom transitive dependency."
+    },
+    {
+      "package": "jsdom",
+      "scope": "full",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Dev/test-only Vitest/Jest DOM environment."
+    },
+    {
+      "package": "jest-environment-jsdom",
+      "scope": "full",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Dev/test-only Jest DOM environment."
+    },
+    {
+      "package": "@types/jsdom",
+      "scope": "full",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Dev/test-only jsdom type definitions."
     }
   ]
 }

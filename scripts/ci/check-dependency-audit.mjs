@@ -52,7 +52,7 @@ export function evaluateAuditReport({
     }
 
     const exc = activeExceptions.get(pkgName);
-    if (exc && exc.scope === scopeLabel) {
+    if (exc && (exc.scope === scopeLabel || exc.scope === "all")) {
       warnings.push(
         `[${scopeLabel}] Exempted ${pkgName} (${severity}) until ${exc.expiresAt}: ${exc.reason ?? "documented"}`,
       );
