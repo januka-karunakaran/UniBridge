@@ -1,5 +1,6 @@
 import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common";
 
+import { AuthModule } from "./auth/auth.module";
 import { AuthzModule } from "./authz/authz.module";
 import { RequestIdMiddleware } from "./common/request-id.middleware";
 import { AppConfigModule } from "./config/app-config.module";
@@ -13,6 +14,7 @@ import { LoggingModule } from "./logging/logging.module";
     LoggingModule,
     PrismaModule,
     AuthzModule,
+    AuthModule,
     HealthModule,
   ],
 })
