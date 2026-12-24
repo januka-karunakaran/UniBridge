@@ -1,7 +1,15 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
-import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+} from "@nestjs/common";
+import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 
-import { PublicRoute } from "../authz/authz.decorators";
+import { CurrentActor, PublicRoute } from "../authz/authz.decorators";
+import type { ActorRequest } from "../authz/authz.types";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import {
@@ -71,5 +79,16 @@ export class AuthController {
   @ApiOperation({ summary: "Confirm password reset and revoke active sessions" })
   confirmPasswordReset(@Body() dto: PasswordResetConfirmDto) {
     return this.authService.confirmPasswordReset(dto.token, dto.newPassword);
+  }
+
+  @Get("me")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Return authenticated actor claims" })
+  me(@CurrentActor() actor: NonNullable<ActorRequest["actor"]>) {
+    return {
+      userId: actor.userId,
+      roles: actor.roles,
+      emailVerified: actor.emailVerified,
+    };
   }
 }
