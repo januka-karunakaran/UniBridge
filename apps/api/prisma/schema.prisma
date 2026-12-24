@@ -61,6 +61,43 @@ model UserProfile {
   @@map("user_profiles")
 }
 
+model University {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String      @unique @db.VarChar(32)
+  name       String      @db.VarChar(200)
+  country    String      @default("LK") @db.VarChar(8)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  programmes Programme[]
+
+  @@map("universities")
+}
+
+model Programme {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  universityId String           @map("university_id") @db.Uuid
+  code         String           @db.VarChar(32)
+  name         String           @db.VarChar(200)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  university   University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  modules      AcademicModule[]
+
+  @@unique([universityId, code])
+  @@map("programmes")
+}
+
+model AcademicModule {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  programmeId String    @map("programme_id") @db.Uuid
+  code        String    @db.VarChar(32)
+  title       String    @db.VarChar(200)
+  semester    Int       @default(1)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  programme   Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+
+  @@unique([programmeId, code])
+  @@map("academic_modules")
+}
+
 model RefreshToken {
   id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String    @map("user_id") @db.Uuid

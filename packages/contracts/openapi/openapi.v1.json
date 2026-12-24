@@ -244,6 +244,45 @@
         ]
       }
     },
+    "/api/v1/taxonomy/universities": {
+      "get": {
+        "operationId": "TaxonomyController_listUniversities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List universities and their programmes",
+        "tags": [
+          "taxonomy"
+        ]
+      }
+    },
+    "/api/v1/taxonomy/modules": {
+      "get": {
+        "operationId": "TaxonomyController_listModules",
+        "parameters": [
+          {
+            "name": "programmeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List academic modules, optionally filtered by programme",
+        "tags": [
+          "taxonomy"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLiveness",
