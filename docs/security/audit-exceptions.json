@@ -208,6 +208,12 @@
       "scope": "full",
       "expiresAt": "2027-03-01T00:00:00Z",
       "reason": "Dev/test-only jsdom type definitions."
+    },
+    {
+      "package": "jest-expo",
+      "scope": "full",
+      "expiresAt": "2027-03-01T00:00:00Z",
+      "reason": "Dev/test-only Expo Jest preset transitive jsdom/parse5 dependency."
     }
   ]
 }
