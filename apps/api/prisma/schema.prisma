@@ -133,6 +133,20 @@ model ModuleResource {
   @@map("module_resources")
 }
 
+model DocumentChunk {
+  id         String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId String                        @map("resource_id") @db.Uuid
+  chunkIndex Int                           @map("chunk_index")
+  pageNumber Int?                          @map("page_number")
+  content    String                        @db.Text
+  embedding  Unsupported("vector(1536)")?
+  createdAt  DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([resourceId, chunkIndex])
+  @@index([resourceId])
+  @@map("document_chunks")
+}
+
 model RefreshToken {
   id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String    @map("user_id") @db.Uuid
