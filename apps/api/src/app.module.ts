@@ -8,6 +8,7 @@ import { PrismaModule } from "./database/prisma.module";
 import { HealthModule } from "./health/health.module";
 import { IngestionModule } from "./ingestion/ingestion.module";
 import { LoggingModule } from "./logging/logging.module";
+import { PlanningModule } from "./planning/planning.module";
 import { MentorshipModule } from "./mentorship/mentorship.module";
 import { TutorModule } from "./tutor/tutor.module";
 import { ResourcesModule } from "./resources/resources.module";
@@ -29,6 +30,7 @@ import { UsersModule } from "./users/users.module";
     IngestionModule,
     TutorModule,
     MentorshipModule,
+    PlanningModule,
     HealthModule,
   ],
 })
