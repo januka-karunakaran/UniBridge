@@ -42,8 +42,23 @@ model User {
 
   refreshTokens      RefreshToken[]
   verificationTokens AuthVerificationToken[]
+  profile            UserProfile?
 
   @@map("users")
+}
+
+model UserProfile {
+  userId            String   @id @map("user_id") @db.Uuid
+  preferredLanguage String   @default("en") @map("preferred_language") @db.VarChar(8)
+  universityName    String?  @map("university_name") @db.VarChar(160)
+  programme         String?  @db.VarChar(160)
+  studyYear         Int?     @map("study_year")
+  bio               String?  @db.Text
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
 }
 
 model RefreshToken {

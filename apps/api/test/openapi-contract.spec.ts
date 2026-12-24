@@ -49,6 +49,7 @@ describe("OpenAPI Contract Drift Check", () => {
       "/api/v1/auth/verify-email",
       "/api/v1/health/live",
       "/api/v1/health/ready",
+      "/api/v1/users/me",
     ]);
   });
 });

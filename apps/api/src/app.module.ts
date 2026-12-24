@@ -7,6 +7,7 @@ import { AppConfigModule } from "./config/app-config.module";
 import { PrismaModule } from "./database/prisma.module";
 import { HealthModule } from "./health/health.module";
 import { LoggingModule } from "./logging/logging.module";
+import { UsersModule } from "./users/users.module";
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { LoggingModule } from "./logging/logging.module";
     PrismaModule,
     AuthzModule,
     AuthModule,
+    UsersModule,
     HealthModule,
   ],
 })
