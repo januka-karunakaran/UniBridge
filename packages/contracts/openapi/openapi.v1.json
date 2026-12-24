@@ -508,6 +508,54 @@
         ]
       }
     },
+    "/api/v1/planning/goals": {
+      "post": {
+        "operationId": "PlanningController_createGoal",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudyGoalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a weekly study goal",
+        "tags": [
+          "planning"
+        ]
+      },
+      "get": {
+        "operationId": "PlanningController_listGoals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List study goals for the authenticated user",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLiveness",
@@ -621,6 +669,10 @@
         "properties": {}
       },
       "CreateBookingDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateStudyGoalDto": {
         "type": "object",
         "properties": {}
       },
