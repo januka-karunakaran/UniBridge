@@ -283,6 +283,65 @@
         ]
       }
     },
+    "/api/v1/storage/presign-upload": {
+      "post": {
+        "operationId": "StorageController_presignUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create private storage asset and presigned upload URL",
+        "tags": [
+          "storage"
+        ]
+      }
+    },
+    "/api/v1/storage/{id}/download-url": {
+      "get": {
+        "operationId": "StorageController_getDownloadUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get short-lived signed download URL for authorized asset",
+        "tags": [
+          "storage"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLiveness",
@@ -380,6 +439,10 @@
         "properties": {}
       },
       "UpdateProfileDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PresignUploadDto": {
         "type": "object",
         "properties": {}
       },

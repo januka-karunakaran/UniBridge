@@ -98,6 +98,19 @@ model AcademicModule {
   @@map("academic_modules")
 }
 
+model StorageAsset {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId     String   @map("owner_id") @db.Uuid
+  objectKey   String   @unique @map("object_key") @db.VarChar(512)
+  contentType String   @map("content_type") @db.VarChar(128)
+  sizeBytes   Int      @map("size_bytes")
+  isPrivate   Boolean  @default(true) @map("is_private")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([ownerId])
+  @@map("storage_assets")
+}
+
 model RefreshToken {
   id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String    @map("user_id") @db.Uuid

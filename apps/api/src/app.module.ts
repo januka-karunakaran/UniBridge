@@ -7,6 +7,7 @@ import { AppConfigModule } from "./config/app-config.module";
 import { PrismaModule } from "./database/prisma.module";
 import { HealthModule } from "./health/health.module";
 import { LoggingModule } from "./logging/logging.module";
+import { StorageModule } from "./storage/storage.module";
 import { TaxonomyModule } from "./taxonomy/taxonomy.module";
 import { UsersModule } from "./users/users.module";
 
@@ -19,6 +20,7 @@ import { UsersModule } from "./users/users.module";
     AuthModule,
     UsersModule,
     TaxonomyModule,
+    StorageModule,
     HealthModule,
   ],
 })
