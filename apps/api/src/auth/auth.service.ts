@@ -259,4 +259,79 @@ export class AuthService {
     });
     return { loggedOut: true };
   }
+
+  async requestPasswordReset(email: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, isActive: true },
+    });
+
+    if (!user || !user.isActive) {
+      return { accepted: true };
+    }
+
+    const rawResetToken = this.authCrypto.generateOpaqueToken(32);
+    const tokenHash = this.authCrypto.hashToken(rawResetToken);
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+    await this.prisma.authVerificationToken.create({
+      data: {
+        userId: user.id,
+        purpose: VerificationTokenPurpose.PASSWORD_RESET,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    return {
+      accepted: true,
+      ...(process.env.NODE_ENV !== "production"
+        ? { resetToken: rawResetToken }
+        : {}),
+    };
+  }
+
+  async confirmPasswordReset(rawToken: string, newPassword: string) {
+    const tokenHash = this.authCrypto.hashToken(rawToken.trim());
+    const record = await this.prisma.authVerificationToken.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        purpose: true,
+        expiresAt: true,
+        consumedAt: true,
+      },
+    });
+
+    if (
+      !record ||
+      record.purpose !== VerificationTokenPurpose.PASSWORD_RESET ||
+      record.consumedAt !== null ||
+      record.expiresAt <= new Date()
+    ) {
+      throw new BadRequestException("Invalid or expired password reset token.");
+    }
+
+    const passwordHash = await this.authCrypto.hashPassword(newPassword);
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.authVerificationToken.update({
+        where: { id: record.id },
+        data: { consumedAt: now },
+      }),
+      this.prisma.user.update({
+        where: { id: record.userId },
+        data: { passwordHash },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+    ]);
+
+    return { reset: true };
+  }
 }

@@ -4,6 +4,10 @@ import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { PublicRoute } from "../authz/authz.decorators";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
+import {
+  PasswordResetConfirmDto,
+  PasswordResetRequestDto,
+} from "./dto/password-reset.dto";
 import { RefreshTokenDto } from "./dto/refresh-token.dto";
 import { RegisterDto } from "./dto/register.dto";
 import { VerifyEmailDto } from "./dto/verify-email.dto";
@@ -51,5 +55,21 @@ export class AuthController {
   @ApiOperation({ summary: "Revoke refresh token session" })
   logout(@Body() dto: RefreshTokenDto) {
     return this.authService.logout(dto.refreshToken);
+  }
+
+  @PublicRoute()
+  @Post("password-reset/request")
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: "Request a one-time password reset token" })
+  requestPasswordReset(@Body() dto: PasswordResetRequestDto) {
+    return this.authService.requestPasswordReset(dto.email);
+  }
+
+  @PublicRoute()
+  @Post("password-reset/confirm")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Confirm password reset and revoke active sessions" })
+  confirmPasswordReset(@Body() dto: PasswordResetConfirmDto) {
+    return this.authService.confirmPasswordReset(dto.token, dto.newPassword);
   }
 }
