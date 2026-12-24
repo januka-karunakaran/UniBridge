@@ -428,6 +428,36 @@
         ]
       }
     },
+    "/api/v1/tutor/ask": {
+      "post": {
+        "operationId": "TutorController_ask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskTutorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask the source-grounded multilingual AI tutor",
+        "tags": [
+          "tutor"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLiveness",
@@ -533,6 +563,10 @@
         "properties": {}
       },
       "CreateResourceDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AskTutorDto": {
         "type": "object",
         "properties": {}
       },
