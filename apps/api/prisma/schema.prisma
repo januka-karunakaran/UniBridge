@@ -147,6 +147,29 @@ model DocumentChunk {
   @@map("document_chunks")
 }
 
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model MentorBooking {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mentorId  String        @map("mentor_id") @db.Uuid
+  studentId String        @map("student_id") @db.Uuid
+  moduleId  String        @map("module_id") @db.Uuid
+  startsAt  DateTime      @map("starts_at") @db.Timestamptz(6)
+  endsAt    DateTime      @map("ends_at") @db.Timestamptz(6)
+  status    BookingStatus @default(PENDING)
+  topic     String        @db.VarChar(200)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([mentorId, startsAt, endsAt])
+  @@index([studentId])
+  @@map("mentor_bookings")
+}
+
 model RefreshToken {
   id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String    @map("user_id") @db.Uuid

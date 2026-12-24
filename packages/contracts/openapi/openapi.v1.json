@@ -458,6 +458,56 @@
         ]
       }
     },
+    "/api/v1/mentors/bookings": {
+      "post": {
+        "operationId": "MentorshipController_createBooking",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Book a conflict-safe peer mentor session",
+        "tags": [
+          "mentors"
+        ]
+      }
+    },
+    "/api/v1/mentors/bookings/me": {
+      "get": {
+        "operationId": "MentorshipController_listMyBookings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List mentorship bookings for the authenticated participant",
+        "tags": [
+          "mentors"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLiveness",
@@ -567,6 +617,10 @@
         "properties": {}
       },
       "AskTutorDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateBookingDto": {
         "type": "object",
         "properties": {}
       },
