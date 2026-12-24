@@ -40,6 +40,31 @@ export class MobileApiClient {
     return this.requestJson<ReadinessResponse>("/api/v1/health/ready");
   }
 
+  async login(email: string, password: string): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    tokenType: string;
+    user: { id: string; email: string; fullName: string; role: string };
+  }> {
+    return this.requestJson("/api/v1/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+  }
+
+  async register(
+    fullName: string,
+    email: string,
+    password: string,
+  ): Promise<{ verificationRequired: boolean }> {
+    return this.requestJson("/api/v1/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName, email, password }),
+    });
+  }
+
   private async requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
       ...init,
