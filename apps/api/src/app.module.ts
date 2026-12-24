@@ -6,6 +6,7 @@ import { RequestIdMiddleware } from "./common/request-id.middleware";
 import { AppConfigModule } from "./config/app-config.module";
 import { PrismaModule } from "./database/prisma.module";
 import { HealthModule } from "./health/health.module";
+import { IngestionModule } from "./ingestion/ingestion.module";
 import { LoggingModule } from "./logging/logging.module";
 import { ResourcesModule } from "./resources/resources.module";
 import { StorageModule } from "./storage/storage.module";
@@ -23,6 +24,7 @@ import { UsersModule } from "./users/users.module";
     TaxonomyModule,
     StorageModule,
     ResourcesModule,
+    IngestionModule,
     HealthModule,
   ],
 })
