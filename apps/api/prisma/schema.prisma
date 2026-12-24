@@ -111,6 +111,28 @@ model StorageAsset {
   @@map("storage_assets")
 }
 
+enum ResourceVisibility {
+  PRIVATE
+  MODULE
+  LINK_RESTRICTED
+}
+
+model ModuleResource {
+  id         String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId    String             @map("owner_id") @db.Uuid
+  moduleId   String             @map("module_id") @db.Uuid
+  assetId    String?            @map("asset_id") @db.Uuid
+  title      String             @db.VarChar(200)
+  kind       String             @db.VarChar(40)
+  visibility ResourceVisibility @default(PRIVATE)
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([moduleId, visibility])
+  @@index([ownerId])
+  @@map("module_resources")
+}
+
 model RefreshToken {
   id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String    @map("user_id") @db.Uuid

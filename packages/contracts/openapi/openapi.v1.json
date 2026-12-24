@@ -342,6 +342,92 @@
         ]
       }
     },
+    "/api/v1/resources": {
+      "post": {
+        "operationId": "ResourcesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResourceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a module resource",
+        "tags": [
+          "resources"
+        ]
+      },
+      "get": {
+        "operationId": "ResourcesController_list",
+        "parameters": [
+          {
+            "name": "moduleId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List module resources visible to the actor",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
+    "/api/v1/resources/{id}": {
+      "get": {
+        "operationId": "ResourcesController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a module resource if visible to the actor",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLiveness",
@@ -443,6 +529,10 @@
         "properties": {}
       },
       "PresignUploadDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateResourceDto": {
         "type": "object",
         "properties": {}
       },
