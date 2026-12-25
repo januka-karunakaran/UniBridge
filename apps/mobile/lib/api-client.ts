@@ -87,4 +87,34 @@ export class MobileApiClient {
 
     return payload as T;
   }
+
+  requestPasswordReset(email: string) {
+    return this.requestJson<{ accepted: boolean }>(
+      "/api/v1/auth/password-reset/request",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      },
+    );
+  }
+
+  confirmPasswordReset(token: string, newPassword: string) {
+    return this.requestJson<{ reset: boolean }>(
+      "/api/v1/auth/password-reset/confirm",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, newPassword }),
+      },
+    );
+  }
+
+  logout(refreshToken: string) {
+    return this.requestJson<{ revoked: boolean }>("/api/v1/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+    });
+  }
 }
