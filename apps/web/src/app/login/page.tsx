@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { loginWithPassword } from "@/lib/auth-client";
+import { loginWithPassword, saveSession } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -23,6 +23,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const session = await loginWithPassword(email, password);
+      saveSession(session);
       setSuccess(`Signed in as ${session.user.email} (${session.user.role}).`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in.");
