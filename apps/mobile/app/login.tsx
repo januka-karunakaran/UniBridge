@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { StatusBanner } from "../components/status-banner";
 import { MobileApiClient } from "../lib/api-client";
+import { type TokenStorage } from "../lib/token-storage";
 import {
   MOBILE_COLORS,
   MOBILE_HIT_TARGET_MIN,
@@ -12,11 +13,13 @@ import {
 
 export interface LoginScreenProps {
   client?: MobileApiClient;
+  tokenStorage?: TokenStorage;
   onAuthenticated?: (email: string) => void;
 }
 
 export default function MobileLoginScreen({
   client = new MobileApiClient(),
+  tokenStorage,
   onAuthenticated,
 }: LoginScreenProps) {
   const [email, setEmail] = useState("");
@@ -29,6 +32,7 @@ export default function MobileLoginScreen({
     setSuccess(null);
     try {
       const session = await client.login(email, password);
+      await tokenStorage?.saveSession(session);
       setSuccess(`Signed in as ${session.user.email}`);
       onAuthenticated?.(session.user.email);
     } catch (err) {
