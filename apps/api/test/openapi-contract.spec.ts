@@ -57,6 +57,8 @@ describe("OpenAPI Contract Drift Check", () => {
       "/api/v1/storage/presign-upload",
       "/api/v1/storage/{id}/download-url",
       "/api/v1/taxonomy/modules",
+      "/api/v1/taxonomy/programmes",
+      "/api/v1/taxonomy/seed",
       "/api/v1/taxonomy/universities",
       "/api/v1/tutor/ask",
       "/api/v1/users/me",
