@@ -5,6 +5,7 @@ import { AuthzModule } from "./authz/authz.module";
 import { RequestIdMiddleware } from "./common/request-id.middleware";
 import { AppConfigModule } from "./config/app-config.module";
 import { PrismaModule } from "./database/prisma.module";
+import { GlossaryModule } from "./glossary/glossary.module";
 import { HealthModule } from "./health/health.module";
 import { IngestionModule } from "./ingestion/ingestion.module";
 import { LoggingModule } from "./logging/logging.module";
@@ -29,6 +30,7 @@ import { UsersModule } from "./users/users.module";
     ResourcesModule,
     IngestionModule,
     TutorModule,
+    GlossaryModule,
     MentorshipModule,
     PlanningModule,
     HealthModule,
