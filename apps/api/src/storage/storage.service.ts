@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -10,6 +11,14 @@ import type { PresignUploadDto } from "./dto/presign-upload.dto";
 
 const DEFAULT_SIGNING_SECRET = "unibridge-dev-storage-signing-secret";
 const URL_TTL_SECONDS = 300;
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+  "image/png",
+  "image/jpeg",
+]);
 
 @Injectable()
 export class StorageService {
@@ -23,6 +32,12 @@ export class StorageService {
   }
 
   async presignUpload(ownerId: string, dto: PresignUploadDto) {
+    if (!ALLOWED_MIME_TYPES.has(dto.contentType)) {
+      throw new BadRequestException("Unsupported file contentType.");
+    }
+    if (dto.sizeBytes <= 0 || dto.sizeBytes > MAX_UPLOAD_BYTES) {
+      throw new BadRequestException("File sizeBytes exceeds allowed limits.");
+    }
     const sanitizedName = dto.fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
     const objectKey = `private/${ownerId}/${randomUUID()}-${sanitizedName}`;
     const asset = await this.prisma.storageAsset.create({
