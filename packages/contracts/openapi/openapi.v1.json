@@ -737,6 +737,103 @@
         ]
       }
     },
+    "/api/v1/mentors/{mentorId}/availability": {
+      "get": {
+        "operationId": "MentorshipController_getAvailability",
+        "parameters": [
+          {
+            "name": "mentorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List booked/busy availability slots for a mentor",
+        "tags": [
+          "mentors"
+        ]
+      }
+    },
+    "/api/v1/mentors/bookings/{id}/room": {
+      "get": {
+        "operationId": "MentorshipController_getSessionRoom",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get session room URL for an authorized booking participant",
+        "tags": [
+          "mentors"
+        ]
+      }
+    },
+    "/api/v1/mentors/bookings/{id}/rating": {
+      "post": {
+        "operationId": "MentorshipController_rateBooking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit a rating for a completed mentor booking",
+        "tags": [
+          "mentors"
+        ]
+      }
+    },
     "/api/v1/planning/goals": {
       "post": {
         "operationId": "PlanningController_createGoal",
@@ -918,6 +1015,10 @@
         "properties": {}
       },
       "CreateBookingDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RateBookingDto": {
         "type": "object",
         "properties": {}
       },
