@@ -687,6 +687,65 @@
         ]
       }
     },
+    "/api/v1/glossary/terms": {
+      "get": {
+        "operationId": "GlossaryController_listTerms",
+        "parameters": [
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "ta",
+                "si"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List multilingual academic terminology glossary",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
+    "/api/v1/glossary/translate": {
+      "post": {
+        "operationId": "GlossaryController_translate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateGlossaryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Translate study text while preserving technical glossary terms",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
     "/api/v1/mentors/bookings": {
       "post": {
         "operationId": "MentorshipController_createBooking",
@@ -914,6 +973,10 @@
         "properties": {}
       },
       "AskTutorDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TranslateGlossaryDto": {
         "type": "object",
         "properties": {}
       },
