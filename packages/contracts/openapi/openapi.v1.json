@@ -257,6 +257,34 @@
         "tags": [
           "taxonomy"
         ]
+      },
+      "post": {
+        "operationId": "TaxonomyController_createUniversity",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUniversityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a university (admin only)",
+        "tags": [
+          "taxonomy"
+        ]
       }
     },
     "/api/v1/taxonomy/modules": {
@@ -278,6 +306,84 @@
           }
         },
         "summary": "List academic modules, optionally filtered by programme",
+        "tags": [
+          "taxonomy"
+        ]
+      },
+      "post": {
+        "operationId": "TaxonomyController_createModule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateModuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an academic module (admin only)",
+        "tags": [
+          "taxonomy"
+        ]
+      }
+    },
+    "/api/v1/taxonomy/programmes": {
+      "post": {
+        "operationId": "TaxonomyController_createProgramme",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProgrammeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a programme (admin only)",
+        "tags": [
+          "taxonomy"
+        ]
+      }
+    },
+    "/api/v1/taxonomy/seed": {
+      "post": {
+        "operationId": "TaxonomyController_seedDefaultTaxonomy",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Seed default Sri Lankan university taxonomy (admin only)",
         "tags": [
           "taxonomy"
         ]
@@ -653,6 +759,18 @@
         "properties": {}
       },
       "UpdateProfileDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateUniversityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateProgrammeDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateModuleDto": {
         "type": "object",
         "properties": {}
       },
