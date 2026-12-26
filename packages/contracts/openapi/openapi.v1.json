@@ -941,6 +941,74 @@
         ]
       }
     },
+    "/api/v1/planning/assignments": {
+      "post": {
+        "operationId": "PlanningController_createAssignment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssignmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an assignment deadline for the authenticated user",
+        "tags": [
+          "planning"
+        ]
+      },
+      "get": {
+        "operationId": "PlanningController_listAssignments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List assignments for the authenticated user",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/reminders": {
+      "get": {
+        "operationId": "PlanningController_listReminders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List upcoming assignment and study goal reminders",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLiveness",
@@ -1086,6 +1154,10 @@
         "properties": {}
       },
       "CreateStudyGoalDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateAssignmentDto": {
         "type": "object",
         "properties": {}
       },
