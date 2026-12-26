@@ -667,6 +667,26 @@
         ]
       }
     },
+    "/api/v1/tutor/threads": {
+      "get": {
+        "operationId": "TutorController_listThreads",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List isolated tutor conversation history for the actor",
+        "tags": [
+          "tutor"
+        ]
+      }
+    },
     "/api/v1/mentors/bookings": {
       "post": {
         "operationId": "MentorshipController_createBooking",

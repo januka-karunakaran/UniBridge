@@ -13,7 +13,7 @@ describe("TutorService", () => {
     });
 
     expect(res.refused).toBe(true);
-    expect(res.reason).toBe("ACADEMIC_INTEGRITY_POLICY");
+    expect((res as { reason?: string }).reason).toBe("ACADEMIC_INTEGRITY_POLICY");
   });
 
   it("grounds answers in authorized module resources with citations", async () => {
@@ -33,7 +33,7 @@ describe("TutorService", () => {
     });
 
     expect(res.refused).toBe(false);
-    expect(res.grounded).toBe(true);
+    expect((res as { grounded?: boolean }).grounded).toBe(true);
     expect(res.citations).toHaveLength(1);
   });
 });

@@ -10,9 +10,26 @@ const INTEGRITY_REFUSAL_PATTERNS = [
   /ready[-\s]to[-\s]submit/i,
 ];
 
+export interface TutorThreadEntry {
+  id: string;
+  userId: string;
+  moduleId: string;
+  language: string;
+  question: string;
+  answer: string;
+  citations: Array<{ resourceId: string; title: string }>;
+  createdAt: string;
+}
+
 @Injectable()
 export class TutorService {
+  private readonly threads = new Map<string, TutorThreadEntry[]>();
+
   constructor(private readonly prisma: PrismaService) {}
+
+  listThreads(actorUserId: string): TutorThreadEntry[] {
+    return this.threads.get(actorUserId) ?? [];
+  }
 
   isIntegrityViolation(question: string): boolean {
     return INTEGRITY_REFUSAL_PATTERNS.some((pattern) => pattern.test(question));
@@ -51,12 +68,27 @@ export class TutorService {
       };
     }
 
-    return {
+    const response = {
       refused: false,
       grounded: true,
       language,
       answer: `Grounded study guidance (${language}) based on ${resources.map((r) => r.title).join(", ")}.`,
       citations: resources.map((r) => ({ resourceId: r.id, title: r.title })),
     };
+
+    const existing = this.threads.get(actorUserId) ?? [];
+    existing.unshift({
+      id: `thread-${existing.length + 1}`,
+      userId: actorUserId,
+      moduleId: dto.moduleId,
+      language,
+      question: dto.question,
+      answer: response.answer,
+      citations: response.citations,
+      createdAt: new Date().toISOString(),
+    });
+    this.threads.set(actorUserId, existing);
+
+    return response;
   }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, Get, Post } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { CurrentActor } from "../authz/authz.decorators";
@@ -19,5 +19,11 @@ export class TutorController {
     @Body() dto: AskTutorDto,
   ) {
     return this.tutorService.ask(actor.userId, dto);
+  }
+
+  @Get("threads")
+  @ApiOperation({ summary: "List isolated tutor conversation history for the actor" })
+  listThreads(@CurrentActor() actor: NonNullable<ActorRequest["actor"]>) {
+    return this.tutorService.listThreads(actor.userId);
   }
 }
