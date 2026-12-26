@@ -61,6 +61,7 @@ describe("OpenAPI Contract Drift Check", () => {
       "/api/v1/taxonomy/seed",
       "/api/v1/taxonomy/universities",
       "/api/v1/tutor/ask",
+      "/api/v1/tutor/threads",
       "/api/v1/users/me",
     ]);
   });
